@@ -388,7 +388,7 @@ private fun AppRoot(
         var discoverTab by rememberSaveable {
             val saved = graph.settings.flow(AppSettings.lastDiscoverTab).value
             // Trending music on a fresh install — Home stays empty until YouTube has watch history.
-            mutableStateOf(discoverTabs.firstOrNull { it.key == saved } ?: DiscoverTab.Music)
+            mutableStateOf(discoverTabs.firstOrNull { it.key == saved } ?: DiscoverTab.Home)
         }
         LaunchedEffect(discoverTab) { graph.settings.put(AppSettings.lastDiscoverTab, discoverTab.key) }
         // Live swipe progress (−1..1) so the Discover underline tracks the drag, not just the commit.
@@ -1439,7 +1439,24 @@ enum class DiscoverTab(val key: String, val label: StringResource, val icon: Ima
 
 /** A guest has no account and keeps no YouTube play history: no Account, no Top tracks. */
 internal fun discoverTabsFor(graph: AppGraph): List<DiscoverTab> =
-    DiscoverTab.entries.filter { !graph.guest || (it != DiscoverTab.Account && it != DiscoverTab.TopTracks) }
+    DiscoverTab.entries
+        .filter { it != DiscoverTab.Music && it != DiscoverTab.TopTracks }
+        .filter { !graph.guest || it != DiscoverTab.Account }
+
+/** Opens the play history (Play again) from the tab row, in the slot the Music tab had. */
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.HistoryTab(inline: Boolean, inlineTabWidth: Dp) {
+    val navigate = LocalNavigateToSection.current
+    Box(
+        (if (inline) Modifier.width(inlineTabWidth) else Modifier.weight(1f))
+            .then(if (inline) Modifier.clip(RoundedCornerShape(10.dp)) else Modifier)
+            .clickable { navigate(AppSection.PlayAgain) }
+            .padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Outlined.History, stringResource(Res.string.section_play_again), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
 /** Icon tabs with the 2dp underline indicator spanning the tab; [inline] is the app-bar form (capped-width
  *  icon tabs), otherwise the tabs split the row's width evenly. A single
@@ -1471,6 +1488,7 @@ internal fun DiscoverTabRow(
         Column(if (inline) Modifier else Modifier.fillMaxWidth()) {
             Row((if (inline) Modifier else Modifier.fillMaxWidth()).listKeyboardNavigation(ListOrientation.Horizontal)) {
                 tabs.forEach { t ->
+                    if (t == tabs.getOrNull(1)) HistoryTab(inline, inlineTabWidth)
                     val active = t == selected
                     val label = stringResource(t.label)
                     Box(
