@@ -558,6 +558,14 @@ class MainActivity : FragmentActivity() {
         val config = newBase.resources.configuration
         if (config.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION) {
             applyOverrideConfiguration(Configuration().apply { densityDpi = (config.densityDpi * TV_DENSITY_SCALE).roundToInt() })
+        } else {
+            // Hongqi build: a car screen is read and tapped at arm's length while driving.
+            applyOverrideConfiguration(
+                Configuration().apply {
+                    densityDpi = (config.densityDpi * CAR_DENSITY_SCALE).roundToInt()
+                    fontScale = config.fontScale * CAR_FONT_SCALE
+                },
+            )
         }
     }
 
@@ -932,6 +940,8 @@ private const val STATE_FOLDER_PICK_WRITABLE = "folderPickWritable"
 
 /** A TV reports a 960×540dp screen, where the phone-sized UI looks like a tablet blown up; this widens it to 1200dp. */
 private const val TV_DENSITY_SCALE = 0.8f
+private const val CAR_DENSITY_SCALE = 1.2f
+private const val CAR_FONT_SCALE = 1.1f
 
 private val STORAGE_PERMISSIONS = arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
 
