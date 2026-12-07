@@ -526,7 +526,7 @@ jobs:
           git checkout --orphan ci-logs-${{ github.run_number }}
           git rm -rq --cached . ; rm -rf ./*
           for j in $(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs" --jq '.jobs[] | select(.conclusion=="failure") | .id'); do
-            gh api "repos/${{ github.repository }}/actions/jobs/$j/logs" >> failed.log 2>&1 || true
+            curl -sSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/actions/jobs/$j/logs" | sed 's/\x1b\[[0-9;]*m//g' >> failed.log || true
           done
           tail -c 200000 failed.log > fail.txt
           git add fail.txt; git commit -qm "ci log"; git push origin HEAD
