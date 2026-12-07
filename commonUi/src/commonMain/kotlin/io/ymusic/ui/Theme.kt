@@ -70,7 +70,7 @@ data class DesignPalette(
 }
 
 /** The accent when the user has not picked one. */
-val DefaultAccent = Color(0xFFD7192E)
+val DefaultAccent = Color(0xFFFF0000)
 
 val LightDesignColors = DesignPalette(
     isDark = false,
@@ -129,7 +129,7 @@ val DarkDesignColors = DesignPalette(
     OutlineSoft = Color(0xFF525252),
     Divider = Color(0xFF2A2A2A),
     DividerMini = Color(0xFF2D2D2D),
-    Surface = Color(0xFF272727),
+    Surface = Color(0xFF0F0F0F),
     SurfaceDim = Color(0xFF313131),
     SurfaceElevated = Color(0xFF292929),
     SettingsCard = Color(0xFF333333),
