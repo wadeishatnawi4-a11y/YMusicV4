@@ -525,6 +525,8 @@ jobs:
           git config user.name ci; git config user.email ci@users.noreply.github.com
           git checkout --orphan ci-logs-${{ github.run_number }}
           git rm -rq --cached . ; rm -rf ./*
-          gh run view ${{ github.run_id }} --repo "${{ github.repository }}" --log-failed > failed.log 2>&1 || true
+          for j in $(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs" --jq '.jobs[] | select(.conclusion=="failure") | .id'); do
+            gh api "repos/${{ github.repository }}/actions/jobs/$j/logs" >> failed.log 2>&1 || true
+          done
           tail -c 200000 failed.log > fail.txt
           git add fail.txt; git commit -qm "ci log"; git push origin HEAD
