@@ -70,7 +70,7 @@ internal fun listedSections(showCatalogue: Boolean, guest: Boolean, showDonate: 
     AppSection.entries
         .filter { it != AppSection.Catalogue || showCatalogue }
         .filter { it != AppSection.PlayAgain || !guest }
-        .filter { it != AppSection.Donate || showDonate }
+        .filter { it != AppSection.Donate && it != AppSection.Telegram && it != AppSection.Feedback }
 
 /** The navigation drawer (design/final/drawer.html): brand header + three nav sections. */
 @Composable
