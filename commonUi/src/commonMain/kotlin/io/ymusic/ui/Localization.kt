@@ -216,7 +216,7 @@ internal expect fun systemLocaleTag(): String
  * tag from then on (it doubles as the content language hl), and later device-language changes are
  * deliberately ignored.
  */
-internal fun defaultUiLanguageTag(): String = uiLanguageFor(systemLocaleTag())
+internal fun defaultUiLanguageTag(): String = uiLanguageFor("ar")
 
 /** The app language in [settings]; the shell seeds it on first launch, so blank only happens in unseeded test graphs. */
 internal fun uiLanguageTag(settings: SettingsStore): String = settings.flow(AppSettings.uiLanguage).value.ifBlank { defaultUiLanguageTag() }
