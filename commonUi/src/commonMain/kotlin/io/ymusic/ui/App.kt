@@ -1435,6 +1435,7 @@ private fun SwipeableSnackbar(data: SnackbarData) {
 /** [key] is what a restart resumes by: fixed, shared with the Rust app, never renamed. */
 enum class DiscoverTab(val key: String, val label: StringResource, val icon: ImageVector, val hasFeed: Boolean) {
     Home("home", Res.string.tab_home, Icons.Rounded.Home, hasFeed = true),
+    History("history", Res.string.section_play_again, Icons.Rounded.History, hasFeed = false),
     Music("music", Res.string.tab_music, Icons.Outlined.MusicNote, hasFeed = true),
     Recommended("recommended", Res.string.tab_recommended, Icons.Rounded.Explore, hasFeed = true),
     TopTracks("top_tracks", Res.string.tab_top_tracks, Icons.AutoMirrored.Outlined.TrendingUp, hasFeed = true),
@@ -1492,7 +1493,6 @@ internal fun DiscoverTabRow(
         Column(if (inline) Modifier else Modifier.fillMaxWidth()) {
             Row((if (inline) Modifier else Modifier.fillMaxWidth()).listKeyboardNavigation(ListOrientation.Horizontal)) {
                 tabs.forEach { t ->
-                    if (t == tabs.getOrNull(1)) HistoryTab(inline, inlineTabWidth)
                     val active = t == selected
                     val label = stringResource(t.label)
                     Box(
@@ -1565,7 +1565,9 @@ private fun DiscoverFeed(
     onDeeplink: ((link: String, title: String?) -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
 ) {
-    if (tab == DiscoverTab.Account) {
+    if (tab == DiscoverTab.History) {
+        PlayAgainScreen(graph, coordinator)
+    } else if (tab == DiscoverTab.Account) {
         // The user/library tab: spinner until the profile probe finishes, then the sign-in
         // preface when logged out or the account library when in.
         if (!profileReady) {
