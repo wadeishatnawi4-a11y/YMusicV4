@@ -299,6 +299,8 @@ class PlaybackCoordinator(
             graph.pip.fullscreenRequested.value = true
             graph.pip.nowPlayingOpen.value = true
         }
+        // Hongqi: a tapped video opens the full player, as YouTube does, not the mini player.
+        graph.pip.nowPlayingOpen.value = true
         val queue = player.queue.value
         val status = player.status.value
         val repeat = request == lastRequest &&

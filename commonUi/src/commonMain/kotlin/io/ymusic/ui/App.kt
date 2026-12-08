@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
@@ -118,6 +119,7 @@ import io.ymusic.dynamicengine.yt.YtFeedPage
 import io.ymusic.dynamicengine.yt.YtLinkTarget
 import io.ymusic.dynamicengine.yt.YtSection
 import io.ymusic.dynamicengine.yt.extractAccountLibrary
+import io.ymusic.dynamicengine.yt.extractChannelDetail
 import io.ymusic.dynamicengine.yt.extractHomeFeed
 import io.ymusic.dynamicengine.yt.extractMusicBrowse
 import io.ymusic.dynamicengine.yt.extractTrendingMusicFeed
@@ -130,6 +132,9 @@ import io.ymusic.settings.AppSettings
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
 import io.ymusic.ui.resources.Res
+import io.ymusic.ui.resources.library_no_playlists
+import io.ymusic.ui.resources.library_tab_playlists
+import io.ymusic.ui.resources.account_watch_history
 import io.ymusic.ui.resources.captcha_verify
 import io.ymusic.ui.resources.coming_soon
 import io.ymusic.ui.resources.discover_needs_account
@@ -1435,18 +1440,20 @@ private fun SwipeableSnackbar(data: SnackbarData) {
 /** [key] is what a restart resumes by: fixed, shared with the Rust app, never renamed. */
 enum class DiscoverTab(val key: String, val label: StringResource, val icon: ImageVector, val hasFeed: Boolean) {
     Home("home", Res.string.tab_home, Icons.Rounded.Home, hasFeed = true),
-    History("history", Res.string.section_play_again, Icons.Rounded.History, hasFeed = false),
+    History("history", Res.string.account_watch_history, Icons.Rounded.History, hasFeed = false),
     Music("music", Res.string.tab_music, Icons.Outlined.MusicNote, hasFeed = true),
     Recommended("recommended", Res.string.tab_recommended, Icons.Rounded.Explore, hasFeed = true),
     TopTracks("top_tracks", Res.string.tab_top_tracks, Icons.AutoMirrored.Outlined.TrendingUp, hasFeed = true),
+    // Hongqi: the account's own playlists, in the Recommended tab's place.
+    Playlists("playlists", Res.string.library_tab_playlists, Icons.AutoMirrored.Rounded.PlaylistPlay, hasFeed = false),
     Account("account", Res.string.tab_account_library, Icons.Rounded.AccountCircle, hasFeed = false),
 }
 
 /** A guest has no account and keeps no YouTube play history: no Account, no Top tracks. */
 internal fun discoverTabsFor(graph: AppGraph): List<DiscoverTab> =
     DiscoverTab.entries
-        .filter { it != DiscoverTab.Music && it != DiscoverTab.TopTracks }
-        .filter { !graph.guest || it != DiscoverTab.Account }
+        .filter { it != DiscoverTab.Music && it != DiscoverTab.TopTracks && it != DiscoverTab.Recommended }
+        .filter { !graph.guest || (it != DiscoverTab.Account && it != DiscoverTab.History && it != DiscoverTab.Playlists) }
 
 /** Opens the play history (Play again) from the tab row, in the slot the Music tab had. */
 @Composable
@@ -1565,8 +1572,31 @@ private fun DiscoverFeed(
     onDeeplink: ((link: String, title: String?) -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
 ) {
-    if (tab == DiscoverTab.History) {
-        PlayAgainScreen(graph, coordinator)
+    if (tab == DiscoverTab.History || tab == DiscoverTab.Playlists) {
+        // Hongqi: the signed-in account's YouTube watch history and its playlists, shown in place.
+        if (!profileReady) {
+            CenteredBox { CircularProgressIndicator() }
+        } else if (signedIn) {
+            val url = if (tab == DiscoverTab.History) "/feed/history" else "/feed/playlists"
+            val session = remember(tab, localeEpoch, loginEpoch) {
+                sessions.getOrPut(tab.name) {
+                    val log = graph.logger?.fork(tab.name)
+                    FeedSession(scope, log) { continuation ->
+                        graph.engines.extractChannelDetail(url, continuation = continuation, logger = log)
+                    }.also { it.pager.refresh() }
+                }
+            }
+            FeedList(
+                session.pager,
+                coordinator,
+                emptyMessage = stringResource(if (tab == DiscoverTab.History) Res.string.account_watch_history else Res.string.library_no_playlists),
+                onOpen = onOpen,
+                listState = session.listState,
+                onDeeplink = onDeeplink,
+            )
+        } else {
+            LoginPreface(onLogin)
+        }
     } else if (tab == DiscoverTab.Account) {
         // The user/library tab: spinner until the profile probe finishes, then the sign-in
         // preface when logged out or the account library when in.
