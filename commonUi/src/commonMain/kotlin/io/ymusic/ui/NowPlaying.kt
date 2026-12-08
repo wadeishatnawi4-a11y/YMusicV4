@@ -500,7 +500,8 @@ fun NowPlayingScreen(
                     coordinator,
                     fullscreen = fullscreen,
                     onToggleFullscreen = toggleFullscreen,
-                    onShowQueue = if (landscape) toggleQueue else null,
+                    // Hongqi: the list button on the full-screen video brings the side list back (and leaves full screen)
+                    onShowQueue = if (landscape) ({ fullscreen = false; queueShown = true }) else null,
                     onClose = if (fullscreen) null else onClose,
                 )
                 else -> PortraitNowPlaying(

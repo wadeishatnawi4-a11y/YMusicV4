@@ -371,7 +371,14 @@ class AppGraph(
     /** Restores the saved quality, audio-only, volume, speed, pitch and EQ, and saves every later change. */
     private fun bindPlayerConfig(scope: CoroutineScope) {
         scope.launch {
-            val quality = settings.string(PlaybackQualitySettingKey, VideoQualityState.AUTO).value
+            // Hongqi: videos start at 480p (quicker on the car's mobile data); a quality the driver picks is kept
+            if (settings.string("hongqi.q480", "").value != "1") {
+                if (settings.string(PlaybackQualitySettingKey, VideoQualityState.AUTO).value == VideoQualityState.AUTO) {
+                    settings.putString(PlaybackQualitySettingKey, "large")
+                }
+                settings.putString("hongqi.q480", "1")
+            }
+            val quality = settings.string(PlaybackQualitySettingKey, "large").value
             if (quality != VideoQualityState.AUDIO_ONLY) player.selectVideoQuality(quality)
             player.setAudioOnly(settings.string(PlaybackAudioOnlyKey, "1").value != "0")
             player.volume = settings.string(PlaybackVolumeKey, "1").value.toFloatOrNull()?.coerceIn(0f, 1f) ?: 1f

@@ -1107,7 +1107,8 @@ internal fun gridColumnsFor(width: androidx.compose.ui.unit.Dp): Int {
     val metrics = gridMetricsFor(width)
     return kotlin.math.floor((width - metrics.margin * 2 + metrics.gutter) / (GRID_CARD_MIN_WIDTH + metrics.gutter))
         .toInt()
-        .coerceAtLeast(2)
+        // Hongqi: the car screen shows three videos a row from a medium width up
+        .coerceAtLeast(if (width >= 600.dp) 3 else 2)
 }
 
 @Composable
