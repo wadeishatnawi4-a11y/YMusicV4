@@ -698,8 +698,23 @@ class MainActivity : FragmentActivity() {
         if (app.resumedActivity?.get() === this) app.resumedActivity = null
     }
 
+    /** Hongqi: the car screen is all the app's, the status and navigation bars come back with a swipe. */
+    private fun hideSystemBars() {
+        runCatching {
+            val c = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+            c.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            c.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideSystemBars()
+    }
+
     override fun onResume() {
         super.onResume()
+        hideSystemBars()
         // Covers 13+ permission AND the pre-13 app-level notification toggle.
         notificationsEnabled.value = NotificationManagerCompat.from(this).areNotificationsEnabled()
         // The Support Development app may have been installed or removed while we were away.

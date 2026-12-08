@@ -486,7 +486,8 @@ fun NowPlayingScreen(
             val toggleFullscreen = { fullscreen = !fullscreen }
             val toggleQueue = { queueShown = !queueShown }
             when {
-                landscape && queueShown -> LandscapeNowPlaying(
+                // Hongqi: the fullscreen button gives the whole screen to the video; the side list waits
+                landscape && queueShown && !fullscreen -> LandscapeNowPlaying(
                     graph,
                     coordinator,
                     onClose,

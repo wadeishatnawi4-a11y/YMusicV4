@@ -36,7 +36,14 @@ fun AndroidLoginBrowser(
                 cookies.setAcceptThirdPartyCookies(this, true)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                if (userAgent != null) settings.userAgentString = userAgent
+                // Google's sign-in refuses a page it knows to be an embedded WebView ("; wv" in the
+                // user agent): after the e-mail, Next ends on "this browser or app may not be secure".
+                // The same browser without the WebView marks signs in.
+                settings.userAgentString = userAgent ?: android.webkit.WebSettings.getDefaultUserAgent(context)
+                    .replace("; wv)", ")").replace(" Version/4.0", "")
+                settings.javaScriptCanOpenWindowsAutomatically = true
+                settings.loadWithOverviewMode = true
+                settings.useWideViewPort = true
                 webViewClient = object : WebViewClient() {
                     override fun onPageStarted(view: WebView, u: String?, favicon: Bitmap?) {
                         state.currentUrl = u

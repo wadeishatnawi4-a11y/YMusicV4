@@ -318,6 +318,14 @@ internal class PlayerImpl(
             lastChange = QueueChange.User
             publishQueue(refreshNext = false)
             loadCurrent(0L)
+        } else {
+            // Nothing after this video (a single video, the end of a list): the car's steering Next
+            // moves it on 10 s instead of doing nothing.
+            val p = progress.value
+            if (p.seekable && !p.isLive) {
+                val to = p.positionMs + SEEK_STEP_MS
+                seekTo(if (p.durationMs > 0L) to.coerceAtMost(maxOf(0L, p.durationMs - 1000L)) else to)
+            }
         }
     }
 
@@ -334,7 +342,8 @@ internal class PlayerImpl(
             publishQueue(refreshNext = false)
             loadCurrent(0L)
         } else {
-            seekTo(0L)
+            // Nothing before it: Previous moves back 10 s.
+            seekTo((progress.value.positionMs - SEEK_STEP_MS).coerceAtLeast(0L))
         }
     }
 
@@ -1002,6 +1011,7 @@ internal class PlayerImpl(
 
         /** Played longer than this, "previous" restarts the current track instead. */
         const val SMART_PREV_THRESHOLD_MS = 3_000L
+        const val SEEK_STEP_MS = 10_000L
 
         /** Keep this many items queued past the current one — legacy PlayerPlaylistMaintainer. */
         const val LOAD_AHEAD = 10
