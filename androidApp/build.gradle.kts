@@ -84,6 +84,8 @@ android {
             isEnable = true
             reset()
             include(*appAbis.toTypedArray())
+            // Hongqi: one APK for every car, beside the per-ABI ones.
+            isUniversalApk = true
         }
     }
 
