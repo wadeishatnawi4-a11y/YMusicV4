@@ -1035,13 +1035,20 @@ private fun YtChip.isReloading(state: Pager.State.Ready): Boolean =
  *  spins after the title while the page it filters to loads. */
 @Composable
 fun FeedChip(title: String, selected: Boolean, choice: Boolean = true, loading: Boolean = false, onClick: (() -> Unit)?) {
-    val contentColor = if (selected) Color.White else DesignColors.InkSoft
+    val dark = DesignColors.isDark
+    val contentColor = when {
+        selected -> if (dark) Color(0xFF0F0F0F) else Color.White
+        else -> DesignColors.Ink
+    }
+    val fill = when {
+        selected -> if (dark) Color.White else Color(0xFF0F0F0F)
+        else -> if (dark) Color(0x1FFFFFFF) else Color(0x0F000000)
+    }
     ChipTapArea(onClick, selected = selected.takeIf { choice }) { indication ->
         Row(
             Modifier
-                .clip(RoundedCornerShape(999.dp))
-                .background(if (selected) DesignColors.Accent else Color.Transparent)
-                .border(1.dp, if (selected) DesignColors.Accent else DesignColors.Outline, RoundedCornerShape(999.dp))
+                .clip(RoundedCornerShape(10.dp))
+                .background(fill)
                 .then(indication)
                 .chipPadding(),
             verticalAlignment = Alignment.CenterVertically,

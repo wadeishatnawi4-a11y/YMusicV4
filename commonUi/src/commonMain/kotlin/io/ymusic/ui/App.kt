@@ -35,6 +35,10 @@ import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.MusicNote
@@ -1430,11 +1434,11 @@ private fun SwipeableSnackbar(data: SnackbarData) {
  *  persisted (the tab a restart resumes): stable, never reused, independent of entry order. */
 /** [key] is what a restart resumes by: fixed, shared with the Rust app, never renamed. */
 enum class DiscoverTab(val key: String, val label: StringResource, val icon: ImageVector, val hasFeed: Boolean) {
-    Home("home", Res.string.tab_home, Icons.Outlined.Home, hasFeed = true),
+    Home("home", Res.string.tab_home, Icons.Rounded.Home, hasFeed = true),
     Music("music", Res.string.tab_music, Icons.Outlined.MusicNote, hasFeed = true),
-    Recommended("recommended", Res.string.tab_recommended, Icons.Default.StarBorder, hasFeed = true),
+    Recommended("recommended", Res.string.tab_recommended, Icons.Rounded.Explore, hasFeed = true),
     TopTracks("top_tracks", Res.string.tab_top_tracks, Icons.AutoMirrored.Outlined.TrendingUp, hasFeed = true),
-    Account("account", Res.string.tab_account_library, Icons.Outlined.Person, hasFeed = false),
+    Account("account", Res.string.tab_account_library, Icons.Rounded.AccountCircle, hasFeed = false),
 }
 
 /** A guest has no account and keeps no YouTube play history: no Account, no Top tracks. */
@@ -1454,7 +1458,7 @@ private fun androidx.compose.foundation.layout.RowScope.HistoryTab(inline: Boole
             .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Outlined.History, stringResource(Res.string.section_play_again), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.Rounded.History, stringResource(Res.string.section_play_again), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
