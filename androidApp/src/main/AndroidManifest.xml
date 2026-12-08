@@ -255,6 +255,15 @@
             </intent-filter>
         </receiver>
 
+        <!-- Hongqi: the car system's steering keys (HongqiControl). -->
+        <receiver
+            android:name=".HongqiControl"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="${applicationId}.CONTROL" />
+            </intent-filter>
+        </receiver>
+
         <!-- Foreground standing while the download queue runs; exits when the queue drains. -->
         <service
             android:name=".DownloadForegroundService"
