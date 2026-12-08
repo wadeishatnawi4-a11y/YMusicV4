@@ -46,7 +46,7 @@ import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.app_name
 import io.ymusic.ui.resources.badge_premium
 import io.ymusic.ui.resources.update_check
-import io.ymusic.ui.resources.ymusic_logo_square
+import io.ymusic.ui.resources.hongqi_play_logo
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -59,9 +59,9 @@ private val BrandGreenBorder: Color @Composable get() = if (DesignColors.isDark)
 @Composable
 internal fun AppLogo(size: Dp, modifier: Modifier = Modifier) {
     Image(
-        painterResource(Res.drawable.ymusic_logo_square),
+        painterResource(Res.drawable.hongqi_play_logo),
         contentDescription = null,
-        modifier = modifier.size(size).clip(CircleShape),
+        modifier = modifier.size(size),
     )
 }
 
@@ -131,29 +131,26 @@ fun AppDrawer(
 
 @Composable
 private fun DrawerHeader(appVersion: String?, premium: Boolean, onCheckUpdate: (() -> Unit)?, updateWaiting: Boolean, websiteUrl: String) {
-    Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 13.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            AppLogo(46.dp)
-            Column {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(Res.string.app_name),
-                        style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = DesignColors.InkStrong),
-                    )
-                    if (premium) {
-                        PremiumBadge()
-                    }
-                }
-                appVersion?.let {
-                    Text(
-                        it,
-                        style = TextStyle(fontSize = 11.sp, color = DesignColors.InkFaint),
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
+    // Hongqi: the suite's logo, the app's name and its version only (no ABI, no YMusic links).
+    Row(
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 18.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppLogo(56.dp)
+        Column {
+            Text(
+                stringResource(Res.string.app_name),
+                style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = DesignColors.InkStrong),
+            )
+            appVersion?.let {
+                Text(
+                    it.substringAfterLast(' '),
+                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Accent),
+                    modifier = Modifier.padding(top = 2.dp),
+                )
             }
         }
-        DrawerLinks(onCheckUpdate, updateWaiting, websiteUrl)
     }
 }
 
@@ -177,18 +174,7 @@ internal fun PremiumBadge() {
 /** Text links under the logo, as in YMusicLegacy's drawer header; accent and a trailing dot while an update is waiting. */
 @Composable
 internal fun DrawerLinks(onCheckUpdate: (() -> Unit)?, updateWaiting: Boolean, websiteUrl: String) {
-    val uriHandler = LocalUriHandler.current
-    Column(Modifier.padding(top = DesignSpacing.Space8)) {
-        if (onCheckUpdate != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                HeaderLink(stringResource(Res.string.update_check), highlighted = updateWaiting, onClick = onCheckUpdate)
-                if (updateWaiting) {
-                    Box(Modifier.size(DesignSpacing.Space8).background(DesignColors.Accent, CircleShape))
-                }
-            }
-        }
-        HeaderLink("ymusic.io") { uriHandler.openUri(websiteUrl) }
-    }
+    // Hongqi: the updater and website are YMusic's; this build shows neither.
 }
 
 @Composable
@@ -225,24 +211,17 @@ private fun DrawerRow(
     iconStart: Dp,
     onClick: () -> Unit,
 ) {
-    val scheme = androidx.compose.material3.MaterialTheme.colorScheme
     val focusMod = if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier
     Box(
-        Modifier.fillMaxWidth().then(focusMod)
+        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .then(focusMod)
             .clickable(onClick = onClick)
             .semantics { selected = active }
-            .background(if (active) scheme.primaryContainer else Color.Transparent),
+            .background(if (active) DesignColors.Accent.copy(alpha = 0.16f) else Color.Transparent),
     ) {
-        if (active) {
-            Box(
-                Modifier
-                    .align(Alignment.CenterStart)
-                    .size(width = 3.dp, height = 33.dp)
-                    .background(DesignColors.Accent, RoundedCornerShape(topEnd = 3.dp, bottomEnd = 3.dp)),
-            )
-        }
         Row(
-            Modifier.fillMaxWidth().padding(start = iconStart, end = DrawerIconStart, top = 11.dp, bottom = 11.dp),
+            Modifier.fillMaxWidth().padding(start = iconStart - 10.dp, end = DrawerIconStart - 10.dp, top = 13.dp, bottom = 13.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -250,11 +229,11 @@ private fun DrawerRow(
                 icon,
                 null,
                 Modifier.size(DrawerIconSize),
-                tint = if (active) scheme.onPrimaryContainer else DesignColors.Ink,
+                tint = if (active) DesignColors.Accent else DesignColors.Ink,
             )
             val labelStyle = when {
-                active -> TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimaryContainer)
-                else -> TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong)
+                active -> TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = DesignColors.InkStrong)
+                else -> TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = DesignColors.InkSecondary)
             }
             Text(label, style = labelStyle, modifier = Modifier.weight(1f))
         }
