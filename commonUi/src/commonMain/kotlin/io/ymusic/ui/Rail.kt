@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -434,7 +435,7 @@ private fun RailMiniExpanded(
     val isLive by remember { derivedStateOf { progress.isLive } }
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().clickable(onClick = onExpand)) {
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RailThumbnailShape)) {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).border(1.5.dp, androidx.compose.ui.graphics.Color(0x40FFFFFF), RailThumbnailShape).padding(2.dp).clip(RailThumbnailShape)) {
                 MiniArtTile(coordinator, item, surface, onExpand, Modifier.fillMaxSize(), coverOnly = true)
                 Icon(
                     Icons.Default.ArrowOutward,
