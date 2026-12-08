@@ -676,7 +676,7 @@ private fun VideoOnlyNowPlaying(
             Modifier.fillMaxSize().then(if (fullscreen) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)),
         ) {
             BufferingIndicator(status)
-            AutoHidingOverlay {
+            AutoHidingOverlay(onDoubleTapSide = { fwd -> player.seekTo((player.progress.value.positionMs + if (fwd) 10_000L else -10_000L).coerceAtLeast(0L)) }) {
                 VideoOnlyControls(
                     coordinator, status, { progress }, current,
                     sponsorBlock = sponsorBlock,
@@ -763,7 +763,7 @@ private fun PortraitNowPlaying(
                 // Stay composed: remounting after scroll-up missed the next scroll-down
                 // (chrome window kept a stale content lambda).
                 BufferingIndicator(status)
-                AutoHidingOverlay {
+                AutoHidingOverlay(onDoubleTapSide = { fwd -> player.seekTo((player.progress.value.positionMs + if (fwd) 10_000L else -10_000L).coerceAtLeast(0L)) }) {
                     VideoOverlayControls(
                         coordinator, status, { progress }, current,
                         onToggleFullscreen = onFullscreen,
@@ -883,7 +883,7 @@ private fun LandscapeNowPlaying(
                         .windowInsetsPadding(WindowInsets.navigationBars),
                 ) {
                     BufferingIndicator(status)
-                    AutoHidingOverlay {
+                    AutoHidingOverlay(onDoubleTapSide = { fwd -> player.seekTo((player.progress.value.positionMs + if (fwd) 10_000L else -10_000L).coerceAtLeast(0L)) }) {
                         VideoOverlayControls(
                             coordinator, status, { progress }, current,
                             onToggleFullscreen = onToggleFullscreen,
@@ -1014,6 +1014,7 @@ private val QueueLargeRowsFrom = 380.dp
  */
 @Composable
 private fun BoxScope.AutoHidingOverlay(
+    onDoubleTapSide: ((forward: Boolean) -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val armed = VideoOverlayNative.armed
@@ -1024,7 +1025,10 @@ private fun BoxScope.AutoHidingOverlay(
             Modifier
                 .matchParentSize()
                 .pointerInput(Unit) {
-                    detectTapGestures { VideoOverlayNative.poke() }
+                    detectTapGestures(
+                        onTap = { VideoOverlayNative.poke() },
+                        onDoubleTap = { at -> onDoubleTapSide?.invoke(at.x > size.width / 2f) ?: VideoOverlayNative.poke() },
+                    )
                 },
         )
     }
