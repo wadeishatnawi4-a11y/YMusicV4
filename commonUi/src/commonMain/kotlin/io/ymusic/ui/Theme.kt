@@ -70,7 +70,7 @@ data class DesignPalette(
 }
 
 /** The accent when the user has not picked one. */
-val DefaultAccent = Color(0xFFFF0000)
+val DefaultAccent = Color(0xFFE5262E) // Hongqi red, as the icons
 
 val LightDesignColors = DesignPalette(
     isDark = false,
@@ -223,7 +223,7 @@ object DesignSpacing {
 
     /** Navigation rail widths. Off the step scale: collapsed fits a 48dp target plus 12dp each side,
      *  expanded is wide enough for a 16:9 picture over the section labels. */
-    val RailCollapsedWidth = 72.dp
+    val RailCollapsedWidth = 88.dp
     val RailExpandedWidth = 280.dp
 
     /** Between grid cards (expanded windows; mobile-class uses [Space8]). */

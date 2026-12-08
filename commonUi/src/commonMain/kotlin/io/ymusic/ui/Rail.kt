@@ -90,8 +90,9 @@ import io.ymusic.ui.resources.cd_play
 import io.ymusic.ui.resources.cd_stop_dismiss
 import org.jetbrains.compose.resources.stringResource
 
-private val RailMinWindowWidth = 750.dp
-private val RailMinWindowHeight = 480.dp
+// Hongqi: car head units (about 1067x560 dp at the car scale) get the rail too.
+private val RailMinWindowWidth = 680.dp
+private val RailMinWindowHeight = 360.dp
 private val RailOpenWindowWidth = 1200.dp
 
 private val RailItemShape = RoundedCornerShape(DesignSpacing.Space8)
@@ -569,8 +570,9 @@ private fun ColumnScope.RailSections(
 private fun RailIconItem(section: AppSection, active: Boolean, focusRequester: FocusRequester?, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val label = stringResource(section.label)
-    Box(
-        Modifier.size(RailItemTarget)
+    // Hongqi: icon over its name, the active one on a raised tile with the accent icon.
+    Column(
+        Modifier.width(RailCollapsedTile).heightIn(min = RailItemTarget + DesignSpacing.Space16)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .clip(RailItemShape)
             .clickable(onClick = onClick)
@@ -578,9 +580,21 @@ private fun RailIconItem(section: AppSection, active: Boolean, focusRequester: F
                 selected = active
                 contentDescription = label
             }
-            .background(if (active) scheme.primaryContainer else Color.Transparent),
-        contentAlignment = Alignment.Center,
+            .background(if (active) scheme.surfaceVariant else Color.Transparent)
+            .padding(vertical = DesignSpacing.Space8),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space4, Alignment.CenterVertically),
     ) {
-        Icon(section.icon, null, Modifier.size(DesignSpacing.Space24), tint = if (active) scheme.onPrimaryContainer else DesignColors.Ink)
+        Icon(section.icon, null, Modifier.size(DesignSpacing.Space24), tint = if (active) DesignColors.Accent else DesignColors.InkSoft)
+        Text(
+            label,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = TextStyle(
+                fontSize = 11.sp,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (active) DesignColors.Ink else DesignColors.InkSoft,
+            ),
+        )
     }
 }
