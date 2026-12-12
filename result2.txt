@@ -1,0 +1,168 @@
+== geckoview latest=162.0.20261204170453 release=162.0.20261204170453 count=1
+160.0.20261104181552
+160.0.20261116130455
+161.0.20261118180411
+161.0.20261130185826
+162.0.20261204170453
+== geckoview-omni latest=162.0.20261204170453 release=162.0.20261204170453 count=1
+160.0.20261104181552
+160.0.20261116130455
+161.0.20261118180411
+161.0.20261130185826
+162.0.20261204170453
+== geckoview-arm64-v8a latest=162.0.20261204170453 release=162.0.20261204170453 count=1
+160.0.20261104181552
+160.0.20261116130455
+161.0.20261118180411
+161.0.20261130185826
+162.0.20261204170453
+== geckoview-omni-arm64-v8a latest=162.0.20261204170453 release=162.0.20261204170453 count=1
+160.0.20261104181552
+160.0.20261116130455
+161.0.20261118180411
+161.0.20261130185826
+162.0.20261204170453
+== check geckoview-omni-arm64-v8a 162.0.20261204170453
+minSdkVersion="26"
+aar bytes 94050524
+  35376 jni/arm64-v8a/libEGL_angle.so
+  3873832 jni/arm64-v8a/libGLESv2_angle.so
+  70088 jni/arm64-v8a/libclearkey.so
+  3569664 jni/arm64-v8a/libcrashhelper.so
+  6036920 jni/arm64-v8a/libcrashtools.so
+  850864 jni/arm64-v8a/libfreebl3.so
+  5157984 jni/arm64-v8a/libgkcodecs.so
+  167656 jni/arm64-v8a/liblgpllibs.so
+  2128168 jni/arm64-v8a/libmozavcodec.so
+  462072 jni/arm64-v8a/libmozavutil.so
+  1209568 jni/arm64-v8a/libmozglue.so
+  2901072 jni/arm64-v8a/libnss3.so
+  4800 jni/arm64-v8a/libplugin-container.so
+  327320 jni/arm64-v8a/libsoftokn3.so
+  156074248 jni/arm64-v8a/libxul.so
+        0  1980-02-01 00:00   assets/
+ 15633643  1980-02-01 00:00   assets/omni.ja
+<artifactId>kotlin-stdlib <version>2.4.21 <artifactId>annotation <version>1.11.0 <artifactId>annotation-experimental <version>1.6.0 <artifactId>collection <version>1.7.0 <artifactId>core <version>1.19.1 <artifactId>lifecycle-common <version>2.11.0 <artifactId>lifecycle-process <version>2.11.0 <artifactId>play-services-fido <version>21.3.1 <artifactId>snakeyaml <version>2.2 <artifactId>media3-common <version>1.11.1 <artifactId>media3-datasource <version>1.11.1 <artifactId>media3-decoder <version>1.11.1 <artifactId>media3-exoplayer <version>1.11.1 <artifactId>media3-exoplayer-hls <version>1.11.1 
+== check geckoview-arm64-v8a 162.0.20261204170453
+minSdkVersion="26"
+aar bytes 94050558
+  35376 jni/arm64-v8a/libEGL_angle.so
+  3873832 jni/arm64-v8a/libGLESv2_angle.so
+  70088 jni/arm64-v8a/libclearkey.so
+  3569664 jni/arm64-v8a/libcrashhelper.so
+  6036920 jni/arm64-v8a/libcrashtools.so
+  850864 jni/arm64-v8a/libfreebl3.so
+  5157984 jni/arm64-v8a/libgkcodecs.so
+  167656 jni/arm64-v8a/liblgpllibs.so
+  2128168 jni/arm64-v8a/libmozavcodec.so
+  462072 jni/arm64-v8a/libmozavutil.so
+  1209568 jni/arm64-v8a/libmozglue.so
+  2901072 jni/arm64-v8a/libnss3.so
+  4800 jni/arm64-v8a/libplugin-container.so
+  327320 jni/arm64-v8a/libsoftokn3.so
+  156074248 jni/arm64-v8a/libxul.so
+        0  1980-02-01 00:00   assets/
+ 15633653  1980-02-01 00:00   assets/omni.ja
+<artifactId>kotlin-stdlib <version>2.4.21 <artifactId>annotation <version>1.11.0 <artifactId>annotation-experimental <version>1.6.0 <artifactId>collection <version>1.7.0 <artifactId>core <version>1.19.1 <artifactId>lifecycle-common <version>2.11.0 <artifactId>lifecycle-process <version>2.11.0 <artifactId>play-services-fido <version>21.3.1 <artifactId>snakeyaml <version>2.2 <artifactId>media3-common <version>1.11.1 <artifactId>media3-datasource <version>1.11.1 <artifactId>media3-decoder <version>1.11.1 <artifactId>media3-exoplayer <version>1.11.1 <artifactId>media3-exoplayer-hls <version>1.11.1 
+== check geckoview-omni 162.0.20261204170453
+minSdkVersion="26"
+aar bytes 251054673
+  35376 jni/arm64-v8a/libEGL_angle.so
+  3873832 jni/arm64-v8a/libGLESv2_angle.so
+  70088 jni/arm64-v8a/libclearkey.so
+  3569664 jni/arm64-v8a/libcrashhelper.so
+  6036920 jni/arm64-v8a/libcrashtools.so
+  850864 jni/arm64-v8a/libfreebl3.so
+  5157984 jni/arm64-v8a/libgkcodecs.so
+  167656 jni/arm64-v8a/liblgpllibs.so
+  2128168 jni/arm64-v8a/libmozavcodec.so
+  462072 jni/arm64-v8a/libmozavutil.so
+  1209568 jni/arm64-v8a/libmozglue.so
+  2901072 jni/arm64-v8a/libnss3.so
+  4800 jni/arm64-v8a/libplugin-container.so
+  327320 jni/arm64-v8a/libsoftokn3.so
+  156074248 jni/arm64-v8a/libxul.so
+  23788 jni/armeabi-v7a/libEGL_angle.so
+  2722664 jni/armeabi-v7a/libGLESv2_angle.so
+  44096 jni/armeabi-v7a/libclearkey.so
+  2610532 jni/armeabi-v7a/libcrashhelper.so
+  4639584 jni/armeabi-v7a/libcrashtools.so
+  727860 jni/armeabi-v7a/libfreebl3.so
+  6222016 jni/armeabi-v7a/libgkcodecs.so
+  193200 jni/armeabi-v7a/liblgpllibs.so
+  1830600 jni/armeabi-v7a/libmozavcodec.so
+  335200 jni/armeabi-v7a/libmozavutil.so
+  841340 jni/armeabi-v7a/libmozglue.so
+  2027912 jni/armeabi-v7a/libnss3.so
+  3192 jni/armeabi-v7a/libplugin-container.so
+  209808 jni/armeabi-v7a/libsoftokn3.so
+  119161728 jni/armeabi-v7a/libxul.so
+  35640 jni/x86_64/libEGL_angle.so
+  4077496 jni/x86_64/libGLESv2_angle.so
+  70368 jni/x86_64/libclearkey.so
+  3881880 jni/x86_64/libcrashhelper.so
+  6485312 jni/x86_64/libcrashtools.so
+  1221944 jni/x86_64/libfreebl3.so
+  8257128 jni/x86_64/libgkcodecs.so
+  171584 jni/x86_64/liblgpllibs.so
+  3862352 jni/x86_64/libmozavcodec.so
+  586760 jni/x86_64/libmozavutil.so
+  1190696 jni/x86_64/libmozglue.so
+  3021528 jni/x86_64/libnss3.so
+  4696 jni/x86_64/libplugin-container.so
+  360600 jni/x86_64/libsoftokn3.so
+  169168944 jni/x86_64/libxul.so
+        0  1980-02-01 00:00   assets/
+ 15667949  1980-02-01 00:00   assets/omni.ja
+<artifactId>kotlin-stdlib <version>2.4.21 <artifactId>annotation <version>1.11.0 <artifactId>annotation-experimental <version>1.6.0 <artifactId>collection <version>1.7.0 <artifactId>core <version>1.19.1 <artifactId>lifecycle-common <version>2.11.0 <artifactId>lifecycle-process <version>2.11.0 <artifactId>play-services-fido <version>21.3.1 <artifactId>snakeyaml <version>2.2 <artifactId>media3-common <version>1.11.1 <artifactId>media3-datasource <version>1.11.1 <artifactId>media3-decoder <version>1.11.1 <artifactId>media3-exoplayer <version>1.11.1 <artifactId>media3-exoplayer-hls <version>1.11.1 
+== check geckoview 162.0.20261204170453
+minSdkVersion="26"
+aar bytes 251054680
+  35376 jni/arm64-v8a/libEGL_angle.so
+  3873832 jni/arm64-v8a/libGLESv2_angle.so
+  70088 jni/arm64-v8a/libclearkey.so
+  3569664 jni/arm64-v8a/libcrashhelper.so
+  6036920 jni/arm64-v8a/libcrashtools.so
+  850864 jni/arm64-v8a/libfreebl3.so
+  5157984 jni/arm64-v8a/libgkcodecs.so
+  167656 jni/arm64-v8a/liblgpllibs.so
+  2128168 jni/arm64-v8a/libmozavcodec.so
+  462072 jni/arm64-v8a/libmozavutil.so
+  1209568 jni/arm64-v8a/libmozglue.so
+  2901072 jni/arm64-v8a/libnss3.so
+  4800 jni/arm64-v8a/libplugin-container.so
+  327320 jni/arm64-v8a/libsoftokn3.so
+  156074248 jni/arm64-v8a/libxul.so
+  23788 jni/armeabi-v7a/libEGL_angle.so
+  2722664 jni/armeabi-v7a/libGLESv2_angle.so
+  44096 jni/armeabi-v7a/libclearkey.so
+  2610532 jni/armeabi-v7a/libcrashhelper.so
+  4639584 jni/armeabi-v7a/libcrashtools.so
+  727860 jni/armeabi-v7a/libfreebl3.so
+  6222016 jni/armeabi-v7a/libgkcodecs.so
+  193200 jni/armeabi-v7a/liblgpllibs.so
+  1830600 jni/armeabi-v7a/libmozavcodec.so
+  335200 jni/armeabi-v7a/libmozavutil.so
+  841340 jni/armeabi-v7a/libmozglue.so
+  2027912 jni/armeabi-v7a/libnss3.so
+  3192 jni/armeabi-v7a/libplugin-container.so
+  209808 jni/armeabi-v7a/libsoftokn3.so
+  119161728 jni/armeabi-v7a/libxul.so
+  35640 jni/x86_64/libEGL_angle.so
+  4077496 jni/x86_64/libGLESv2_angle.so
+  70368 jni/x86_64/libclearkey.so
+  3881880 jni/x86_64/libcrashhelper.so
+  6485312 jni/x86_64/libcrashtools.so
+  1221944 jni/x86_64/libfreebl3.so
+  8257128 jni/x86_64/libgkcodecs.so
+  171584 jni/x86_64/liblgpllibs.so
+  3862352 jni/x86_64/libmozavcodec.so
+  586760 jni/x86_64/libmozavutil.so
+  1190696 jni/x86_64/libmozglue.so
+  3021528 jni/x86_64/libnss3.so
+  4696 jni/x86_64/libplugin-container.so
+  360600 jni/x86_64/libsoftokn3.so
+  169168944 jni/x86_64/libxul.so
+        0  1980-02-01 00:00   assets/
+ 15667960  1980-02-01 00:00   assets/omni.ja
+<artifactId>kotlin-stdlib <version>2.4.21 <artifactId>annotation <version>1.11.0 <artifactId>annotation-experimental <version>1.6.0 <artifactId>collection <version>1.7.0 <artifactId>core <version>1.19.1 <artifactId>lifecycle-common <version>2.11.0 <artifactId>lifecycle-process <version>2.11.0 <artifactId>play-services-fido <version>21.3.1 <artifactId>snakeyaml <version>2.2 <artifactId>media3-common <version>1.11.1 <artifactId>media3-datasource <version>1.11.1 <artifactId>media3-decoder <version>1.11.1 <artifactId>media3-exoplayer <version>1.11.1 <artifactId>media3-exoplayer-hls <version>1.11.1 
