@@ -54,7 +54,8 @@ android {
 
     defaultConfig {
         applicationId = "io.ymusic.android.hongqi"
-        minSdk = Versions.minSdk
+        // Hongqi: the car is Android 8.1; GeckoView (the sign-in browser) needs API 26.
+        minSdk = 26
         targetSdk = Versions.targetSdk
         versionCode = appVersionCode()
         versionName = appVersionName
@@ -132,6 +133,8 @@ android {
     // as per-ABI native libs. The metadata scanner execs libffmpeg.so from nativeLibraryDir; MSE
     // loads the same libav*.so. stageFfmpeg fills the dir; the merge task depends on it explicitly.
     sourceSets["main"].jniLibs.srcDir(layout.buildDirectory.dir("ffmpegJniLibs").get().asFile)
+    // Hongqi: the sign-in browser's built-in extension (src/main/assets is build output, gitignored).
+    sourceSets["main"].assets.srcDir("src/hongqi-assets")
 }
 
 val stageFfmpeg by tasks.registering(Copy::class) {
@@ -181,6 +184,9 @@ dependencies {
     implementation(Libs.AndroidX.cameraLifecycle)
     implementation(Libs.AndroidX.cameraView)
     implementation(Libs.Zxing.core)
+    // Hongqi: Firefox's engine for Google's sign-in page, which no longer runs on the car's WebView
+    // (Chrome 61). arm64 only: the car's ABI; other ABIs keep the WebView sign-in.
+    implementation("org.mozilla.geckoview:geckoview-arm64-v8a:150.0.20260511200624")
 }
 
 // The engine bundle ships as an ASSET, not a compiled-in constant (its version is the

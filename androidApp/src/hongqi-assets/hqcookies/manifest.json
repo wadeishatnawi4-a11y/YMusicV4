@@ -1,0 +1,8 @@
+{
+  "manifest_version": 2,
+  "name": "Hongqi sign-in",
+  "version": "1.0",
+  "browser_specific_settings": { "gecko": { "id": "hqcookies@hongqi" } },
+  "background": { "scripts": ["background.js"] },
+  "permissions": ["cookies", "nativeMessaging", "geckoViewAddons", "*://*.youtube.com/*", "*://*.google.com/*"]
+}

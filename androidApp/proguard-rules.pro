@@ -35,3 +35,8 @@
 # beforeSend matches TrailMark by name: unrenamed, and pinned against R8 class merging folding
 # unrelated exceptions into one type. Unused throwables are still removed.
 -keepnames class * extends java.lang.Throwable
+
+# Hongqi: GeckoView resolves much of its Java side from native code and by reflection.
+-keep class org.mozilla.geckoview.** { *; }
+-keep class org.mozilla.gecko.** { *; }
+-dontwarn org.mozilla.**

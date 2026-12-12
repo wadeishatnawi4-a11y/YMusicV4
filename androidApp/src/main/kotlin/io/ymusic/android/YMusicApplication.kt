@@ -810,14 +810,7 @@ class YMusicApplication : Application() {
                     )
                 }
             } else {
-                // Hongqi: no QR relay service in this build -> the QR tab signs in with a TV code.
-                { onComplete, onBack ->
-                    TvCodeSignInScreen(
-                        loginStatus = { shared.engines.ytLoginStatus() },
-                        onComplete = onComplete,
-                        onBack = onBack,
-                    )
-                }
+                null
             },
             exportSessionCookies = { shared.cookies.exportSessionCookies() },
             scanQrCode = { qrScanner?.invoke() },

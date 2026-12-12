@@ -57,6 +57,10 @@ fun AndroidLoginBrowser(
     onPageChanged: () -> Unit,
     modifier: Modifier,
 ) {
+    if (HqGecko.wanted()) {
+        GeckoLoginBrowser(url, state, onPageChanged, modifier)
+        return
+    }
     AndroidView(
         modifier = modifier,
         factory = { context ->

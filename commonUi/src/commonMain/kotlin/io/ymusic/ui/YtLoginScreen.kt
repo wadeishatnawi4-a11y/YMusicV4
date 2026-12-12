@@ -319,7 +319,7 @@ internal fun YtLoginScreen(
         LoginChrome(
             state = state,
             onBack = onBack,
-            showQrToggle = !switchAccount,
+            showQrToggle = !switchAccount && cookieSignIn != null,
             qrMode = useQrMode,
             onToggleQr = { useQrMode = !useQrMode },
         )

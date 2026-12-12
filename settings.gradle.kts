@@ -12,6 +12,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Hongqi: GeckoView (Firefox's engine) for the Google sign-in page on the car's old WebView.
+        maven("https://maven.mozilla.org/maven2/") { content { includeGroupByRegex("org\\.mozilla\\..*") } }
     }
 }
 

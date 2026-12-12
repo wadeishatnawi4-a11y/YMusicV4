@@ -571,7 +571,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        TvCodeSignIn.startRefresher(this)
+        // The code sign-in's TV token is refused by YouTube's web API (E20140): clear one left by an earlier build.
+        TvCodeSignIn.signOut(this)
         if (savedInstanceState != null && savedInstanceState.containsKey(STATE_FOLDER_PICK_WRITABLE) && !folderPicks.waiting) {
             folderPicks.orphanWritable = savedInstanceState.getBoolean(STATE_FOLDER_PICK_WRITABLE)
         }
