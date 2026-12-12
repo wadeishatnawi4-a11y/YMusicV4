@@ -1,0 +1,29 @@
+name: gecko-probe
+on:
+  push:
+    branches: [gecko-probe]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: List GeckoView releases and their minSdk
+        run: |
+          set -u
+          B=https://maven.mozilla.org/maven2/org/mozilla/geckoview
+          out=result.txt
+          for a in geckoview-arm64-v8a geckoview; do
+            echo "== $a" >> $out
+            curl -sSL "$B/$a/maven-metadata.xml" | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | tail -12 >> $out || true
+          done
+          for v in $(curl -sSL "$B/geckoview-arm64-v8a/maven-metadata.xml" | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | tail -4); do
+            curl -sSL -o g.aar "$B/geckoview-arm64-v8a/$v/geckoview-arm64-v8a-$v.aar" || continue
+            unzip -p g.aar AndroidManifest.xml | grep -o 'minSdkVersion="[0-9]*"' | sed "s/^/$v /" >> $out
+            ls -la g.aar | awk -v v=$v '{print v" aar bytes "$5}' >> $out
+            unzip -l g.aar | grep "\.so" | awk '{print "  "$1" "$4}' >> $out
+          done
+          cat $out
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add result.txt; git commit -qm "probe result"; git push origin HEAD
