@@ -9,30 +9,17 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: List GeckoView artifacts, latest releases and their minSdk
+      - name: Dependencies of each GeckoView major
         run: |
           set -u
-          B=https://maven.mozilla.org/maven2/org/mozilla/geckoview
-          out=result2.txt
-          curl -sSL "$B/" | grep -o 'href="[^"]*/"' | sed 's/href="//;s/"$//' > $out
-          for a in geckoview geckoview-omni geckoview-arm64-v8a geckoview-omni-arm64-v8a; do
-            m=$(curl -sSL "$B/$a/maven-metadata.xml")
-            echo "== $a latest=$(echo "$m" | grep -o '<latest>[^<]*' | sed 's/<latest>//') release=$(echo "$m" | grep -o '<release>[^<]*' | sed 's/<release>//') count=$(echo "$m" | grep -c '<version>')" >> $out
-            echo "$m" | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | sort -V | tail -5 >> $out
-          done
-          for a in geckoview-omni-arm64-v8a geckoview-arm64-v8a geckoview-omni geckoview; do
-            v=$(curl -sSL "$B/$a/maven-metadata.xml" | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | grep -v -i 'esr' | sort -V | tail -1)
-            [ -n "$v" ] || continue
-            echo "== check $a $v" >> $out
-            curl -sSL "$B/$a/$v/" | grep -o 'href="[^"]*"' | head -20 >> $out
-            curl -sSL -o g.aar "$B/$a/$v/$a-$v.aar" && {
-              unzip -p g.aar AndroidManifest.xml | grep -o 'minSdkVersion="[0-9]*"' >> $out
-              ls -la g.aar | awk '{print "aar bytes "$5}' >> $out
-              unzip -l g.aar | grep "\.so" | awk '{print "  "$1" "$4}' >> $out
-              unzip -l g.aar | grep -i "omni\|assets" | head -5 >> $out
-            }
-            curl -sSL "$B/$a/$v/$a-$v.pom" | grep -A3 "<dependency>" | grep -o "<artifactId>[^<]*\|<version>[^<]*" | tr '\n' ' ' >> $out; echo >> $out
+          B=https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-arm64-v8a
+          out=result3.txt; : > $out
+          vs=$(curl -sSL "$B/maven-metadata.xml" | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | sort -V)
+          for M in 128 136 140 145 150 155 158 162; do
+            v=$(echo "$vs" | grep "^$M\." | tail -1); [ -n "$v" ] || { echo "$M none" >> $out; continue; }
+            deps=$(curl -sSL "$B/$v/geckoview-arm64-v8a-$v.pom" | tr -d '\n ' | grep -o '<dependency>.*</dependency>' | sed 's#</dependency>#\n#g' | sed 's#.*<groupId>\([^<]*\)</groupId><artifactId>\([^<]*\)</artifactId><version>\([^<]*\)</version>.*#\1:\2:\3#' | tr '\n' ' ')
+            echo "$v :: $deps" >> $out
           done
           cat $out
           git config user.name ci; git config user.email ci@users.noreply.github.com
-          git add result2.txt; git commit -qm "probe result 2"; git push origin HEAD
+          git add result3.txt; git commit -qm "probe result 3"; git push origin HEAD
