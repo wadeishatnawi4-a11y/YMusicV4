@@ -149,16 +149,15 @@ internal actual fun SyncImmersiveSystemBars(immersive: Boolean) {
         val window = view.activityWindow()
         val controller = window?.let { WindowCompat.getInsetsController(it, view) }
         if (controller != null) {
-            if (immersive) {
-                controller.systemBarsBehavior =
-                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                controller.hide(WindowInsetsCompat.Type.systemBars())
-            } else {
-                controller.show(WindowInsetsCompat.Type.systemBars())
-            }
+            // Hongqi car head unit: ALWAYS stay immersive fullscreen even when minimizing video!
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
         }
         onDispose {
-            controller?.show(WindowInsetsCompat.Type.systemBars())
+            controller?.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller?.hide(WindowInsetsCompat.Type.systemBars())
         }
     }
 }

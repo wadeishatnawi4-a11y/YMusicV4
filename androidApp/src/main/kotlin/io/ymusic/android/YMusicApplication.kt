@@ -798,15 +798,22 @@ class YMusicApplication : Application() {
             loginBrowser = { url, userAgent, state, onPageChanged, modifier ->
                 AndroidLoginBrowser(url, userAgent, state, onPageChanged, modifier)
             },
-            cookieSignIn = if (!television) {
-                null
-            } else {
+            cookieSignIn = if (shared.api != null) {
                 { onComplete, onBack ->
                     CookieSignInScreen(
                         api = shared.api,
                         importCookies = { shared.cookies.importSessionCookies(it) },
                         loginStatus = { shared.engines.ytLoginStatus() },
                         logger = rootLogger,
+                        onComplete = onComplete,
+                        onBack = onBack,
+                    )
+                }
+            } else {
+                // Hongqi: no QR relay service in this build -> the QR tab signs in with a TV code.
+                { onComplete, onBack ->
+                    TvCodeSignInScreen(
+                        loginStatus = { shared.engines.ytLoginStatus() },
                         onComplete = onComplete,
                         onBack = onBack,
                     )

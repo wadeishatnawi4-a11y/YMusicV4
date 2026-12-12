@@ -118,7 +118,15 @@ function applyAuthHeaders(
   auth: AuthContext,
 ): void {
   const authorization = authorizationHeader(map, origin, auth.userSessionId);
-  if (authorization === undefined) return; // not signed in — no auth headers at all
+  if (authorization === undefined) {
+    // Hongqi: no web cookies, but a TV-code sign-in token (androidApp TvCodeSignIn) -> OAuth bearer.
+    const oauth = map["HQ_OAUTH"];
+    if (oauth !== undefined && oauth.length > 0) {
+      builder.setHeader("Authorization", "Bearer " + oauth);
+      builder.setHeader("X-Youtube-Bootstrap-Logged-In", "true");
+    }
+    return; // not signed in with web cookies — no SAPISID auth headers
+  }
   builder.setHeader("Authorization", authorization);
   builder.setHeader("X-Youtube-Bootstrap-Logged-In", "true");
   if (auth.sessionIndex !== undefined) builder.setHeader("X-Goog-AuthUser", auth.sessionIndex);

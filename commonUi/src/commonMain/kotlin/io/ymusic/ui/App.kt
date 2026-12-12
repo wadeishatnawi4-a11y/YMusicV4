@@ -36,10 +36,15 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.MusicNote
@@ -180,12 +185,12 @@ import kotlin.math.roundToInt
 /** [id] is persisted (the section a restart resumes): stable, never reused, independent of entry order. */
 /** [key] is what a restart resumes by: fixed, shared with the Rust app, never renamed. */
 enum class AppSection(val key: String, val label: StringResource, val icon: ImageVector, val group: Int) {
-    Discover("discover", Res.string.section_discover, Icons.Outlined.OndemandVideo, 0),
-    YtMusic("ytmusic", Res.string.section_yt_music, Icons.Default.PlayCircleOutline, 0),
-    Library("library", Res.string.section_library, Icons.Outlined.LibraryMusic, 0),
-    PlayAgain("play_again", Res.string.section_play_again, Icons.Outlined.History, 1),
-    Downloads("downloads", Res.string.section_downloads, Icons.Outlined.FileDownload, 1),
-    Settings("settings", Res.string.section_settings, Icons.Outlined.Settings, 1),
+    Discover("discover", Res.string.section_discover, Icons.Rounded.SmartDisplay, 0),
+    YtMusic("ytmusic", Res.string.section_yt_music, Icons.Rounded.MusicNote, 0),
+    Library("library", Res.string.section_library, Icons.Rounded.LibraryMusic, 0),
+    PlayAgain("play_again", Res.string.section_play_again, Icons.Rounded.History, 1),
+    Downloads("downloads", Res.string.section_downloads, Icons.Rounded.DownloadForOffline, 1),
+    Settings("settings", Res.string.section_settings, Icons.Rounded.Settings, 1),
     Catalogue("catalogue", Res.string.section_catalogue, Icons.Outlined.Palette, 1),
     Donate("donate", Res.string.section_donate, Icons.Outlined.FavoriteBorder, 2),
     Telegram("telegram", Res.string.section_telegram, TelegramIcon, 2),
@@ -1325,7 +1330,7 @@ private fun AppRoot(
                                         if (!railWindow) mini(Modifier.fillMaxWidth())
                                     }
                                 } else {
-                                    val miniVisible = !railWindow && coordinator.player.queue.collectAsStateWithLifecycle().value.currentItem != null
+                                    val miniVisible = coordinator.player.queue.collectAsStateWithLifecycle().value.currentItem != null
                                     val miniInset = if (miniVisible) with(LocalDensity.current) { miniHeightPx.toDp() } else 0.dp
                                     // A screen reader takes a row painted over by the bar as visible, focusing it without
                                     // scrolling and skipping its ⋮; with one on, the content ends above the bar instead.
@@ -1340,7 +1345,7 @@ private fun AppRoot(
                                                 LocalNestedBack provides nestedBack,
                                             ) { screens() }
                                         }
-                                        if (!railWindow) mini(
+                                        mini(
                                             Modifier.align(Alignment.BottomCenter)
                                                 .fillMaxWidth()
                                                 .navigationBarsPadding(),

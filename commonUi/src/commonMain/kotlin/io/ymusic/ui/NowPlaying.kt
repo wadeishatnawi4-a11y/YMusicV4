@@ -44,6 +44,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.DragHandle
@@ -357,14 +358,23 @@ fun MiniPlayer(
                         Icon(
                             if (status.showsPause()) Icons.Default.Pause else Icons.Default.PlayArrow,
                             null,
-                            tint = DesignColors.InkMuted,
+                            tint = DesignColors.InkStrong,
                         )
                     }
                     IconButton(
                         onClick = { coordinator.player.skipNext() },
                         modifier = Modifier.a11yActionLabel(stringResource(Res.string.cd_next)),
                     ) {
-                        Icon(Icons.Default.SkipNext, null, tint = DesignColors.InkMuted)
+                        Icon(Icons.Default.SkipNext, null, tint = DesignColors.InkStrong)
+                    }
+                    IconButton(
+                        onClick = {
+                            coordinator.player.stop()
+                            coordinator.player.clearQueue()
+                        },
+                        modifier = Modifier.a11yActionLabel(stringResource(Res.string.cd_close)),
+                    ) {
+                        Icon(Icons.Default.Close, null, tint = DesignColors.InkSecondary)
                     }
                 }
             }
@@ -1022,6 +1032,15 @@ private fun BoxScope.AutoHidingOverlay(
     val armed = VideoOverlayNative.armed
     val visible = VideoOverlayNative.visible
     val show = armed && visible
+    var seekForward by remember { mutableStateOf(true) }
+    var seekAccum by remember { mutableIntStateOf(0) }
+    var seekTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(seekTick) {
+        if (seekTick > 0) {
+            kotlinx.coroutines.delay(900L)
+            seekAccum = 0
+        }
+    }
     if (armed) {
         Box(
             Modifier
@@ -1029,15 +1048,48 @@ private fun BoxScope.AutoHidingOverlay(
                 .pointerInput(Unit) {
                     detectTapGestures(
                         onTap = { VideoOverlayNative.poke() },
-                        onDoubleTap = { at -> onDoubleTapSide?.invoke(at.x > size.width / 2f) ?: VideoOverlayNative.poke() },
+                        onDoubleTap = { at ->
+                            val cb = onDoubleTapSide
+                            if (cb != null) {
+                                val fwd = at.x > size.width / 2f
+                                cb(fwd)
+                                seekAccum = if (seekAccum > 0 && seekForward == fwd) seekAccum + 10 else 10
+                                seekForward = fwd
+                                seekTick++
+                            } else {
+                                VideoOverlayNative.poke()
+                            }
+                        },
                     )
                 },
         )
     }
-    // Focus inside does not hold the controls: every key restarts the hide timer, and once they hide the
-    // FocusCatcher keeps focus in Now Playing until the next key brings them back.
     if (show) {
         Box(Modifier.fillMaxSize(), content = content)
+    }
+    if (seekAccum > 0) {
+        Row(
+            modifier = Modifier
+                .align(if (seekForward) Alignment.CenterEnd else Alignment.CenterStart)
+                .padding(horizontal = 42.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(Color(0xD910141F))
+                .border(1.5.dp, DesignColors.Accent.copy(alpha = 0.75f), RoundedCornerShape(999.dp))
+                .padding(horizontal = 22.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (!seekForward) {
+                Icon(Icons.Default.FastRewind, null, Modifier.size(26.dp), tint = Color.White)
+            }
+            Text(
+                text = if (seekForward) "+${seekAccum} ث" else "-${seekAccum} ث",
+                style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White),
+            )
+            if (seekForward) {
+                Icon(Icons.Default.FastForward, null, Modifier.size(26.dp), tint = Color.White)
+            }
+        }
     }
 }
 
@@ -1599,7 +1651,6 @@ private fun BoxScope.PlaybackErrorText(
         if (error.canRetry) {
             add(
                 stringResource(Res.string.retry) to {
-                    if (error.code == io.ymusic.player.PlayerError.VIDEO_DECODER_FAILED) player.setAudioOnly(true)
                     player.play()
                 },
             )
@@ -1820,7 +1871,7 @@ private fun qualityChoices(player: io.ymusic.player.Player): QualityChoices? {
             VideoQualityState.AUDIO_ONLY -> audioOnlyLabel
             else -> quality.actualQuality
         }
-    return QualityChoices(label, quality.options.map { it.quality to qualityLabel(it) }, quality.preferredQuality)
+    return QualityChoices(label, quality.options.filter { it.quality != VideoQualityState.AUDIO_ONLY }.map { it.quality to qualityLabel(it) }, quality.preferredQuality)
 }
 
 @Composable
@@ -2270,14 +2321,6 @@ private fun TransportButtons(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ActionIcon(
-            Icons.Default.FastRewind,
-            stringResource(Res.string.cd_rewind10),
-            iconSize = iconSize,
-            hitSize = hitSize,
-            tint = iconTint,
-            onClick = { player.seekTo((player.progress.value.positionMs - 10_000).coerceAtLeast(0)) },
-        )
-        ActionIcon(
             Icons.Default.SkipPrevious,
             stringResource(Res.string.cd_previous),
             iconSize = iconSize,
@@ -2306,14 +2349,6 @@ private fun TransportButtons(
             hitSize = hitSize,
             tint = iconTint,
             onClick = { player.skipNext() },
-        )
-        ActionIcon(
-            Icons.Default.FastForward,
-            stringResource(Res.string.cd_forward10),
-            iconSize = iconSize,
-            hitSize = hitSize,
-            tint = iconTint,
-            onClick = { player.seekTo(player.progress.value.positionMs + 10_000) },
         )
     }
 }

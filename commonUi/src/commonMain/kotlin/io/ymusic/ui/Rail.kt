@@ -329,15 +329,7 @@ private fun RailPanel(
             val playerFocus = remember { FocusRequester() }
             val entryFocus = if (platformIsTelevision && item != null) playerFocus else null
             RailSections(rail, expanded, entryFocus, onEntryFailed) {
-                // Desktop docks the player in DesktopPlayerBar instead.
-                if (item != null && !desktopLayoutHole) {
-                    if (expanded) {
-                        RailMiniExpanded(coordinator, item, surface, onExpandPlayer, playerFocus)
-                    } else {
-                        RailMiniCollapsed(coordinator, item, surface, onExpandPlayer)
-                    }
-                    HorizontalDivider(color = DesignColors.Divider, modifier = Modifier.padding(vertical = DesignSpacing.Space4))
-                }
+                // Hongqi: mini-player sits cleanly at the bottom bar instead of the side rail.
             }
         }
     }

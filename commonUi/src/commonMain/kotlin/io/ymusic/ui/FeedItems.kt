@@ -107,13 +107,13 @@ import org.jetbrains.compose.resources.stringResource
  */
 
 internal val ListTitleStyle: TextStyle @Composable get() =
-    TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Ink, lineHeight = 17.5.sp)
+    TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong, lineHeight = 19.sp)
 internal val ListTitleCompactStyle: TextStyle @Composable get() =
-    TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Ink, lineHeight = 16.sp)
-internal val ListSubStyle: TextStyle @Composable get() = TextStyle(fontSize = 11.5.sp, color = DesignColors.InkSecondary)
+    TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong, lineHeight = 17.5.sp)
+internal val ListSubStyle: TextStyle @Composable get() = TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary)
 internal val GridTitleStyle: TextStyle @Composable get() =
-    TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Ink, lineHeight = 15.6.sp)
-internal val GridSubStyle: TextStyle @Composable get() = TextStyle(fontSize = 11.sp, color = DesignColors.InkSecondary)
+    TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong, lineHeight = 17.5.sp)
+internal val GridSubStyle: TextStyle @Composable get() = TextStyle(fontSize = 11.5.sp, color = DesignColors.InkSecondary)
 
 /** What the ⋮ overflow offers for an item; empty = no overflow shown. */
 class ItemActions(
@@ -317,14 +317,13 @@ fun FeedGridCard(
     // around the content (grid callers shave the inset off their gaps to keep the visual metrics).
     Column(
         modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(DesignColors.SurfaceElevated)
+            .border(1.dp, DesignColors.OutlineSoft.copy(alpha = 0.55f), RoundedCornerShape(16.dp))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .a11yRowLabel(feedItemLabel(item))
             .padding(inset),
     ) {
-        // Content is inset on all four sides (top==bottom, left==right). The
-        // playlist stack tab draws OVERLAPPING into the top inset (the mockup's `top:-5px` overlay)
-        // — no reserved strip, so every card's thumb sits at the same offset.
         Box(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
             if (item.kind == YtFeedItem.KIND_PLAYLIST) {
                 Box(
@@ -340,16 +339,15 @@ fun FeedGridCard(
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
-                    .border(1.5.dp, androidx.compose.ui.graphics.Color(0x40FFFFFF), RoundedCornerShape(10.dp))
-                    .padding(2.dp)
-                    .clip(RoundedCornerShape(8.dp)),
+                    .clip(RoundedCornerShape(12.dp))
+                    .border(1.dp, DesignColors.Outline.copy(alpha = 0.35f), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                ThumbImage(item.thumbs, RoundedCornerShape(8.dp)) {
+                ThumbImage(item.thumbs, RoundedCornerShape(12.dp)) {
                     ThumbPlaceholder(Icons.Outlined.Image, 22.dp)
                 }
                 WatchedBar(item, Modifier.align(Alignment.BottomCenter))
-                Badges(item, Modifier.align(Alignment.BottomEnd).padding(4.dp), textSize = 11, iconSize = 14.dp)
+                Badges(item, Modifier.align(Alignment.BottomEnd).padding(6.dp), textSize = 11, iconSize = 14.dp)
                 if (isAvailableOffline(item)) AvailableOfflineMark(Modifier.align(Alignment.TopStart))
             }
         }

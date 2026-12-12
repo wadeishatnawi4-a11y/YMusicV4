@@ -52,6 +52,8 @@ const ESSENTIAL = [
   "SIDCC",
   "__Secure-1PAPISID",
   "__Secure-3PAPISID",
+  // Hongqi: the TV-code sign-in (androidApp TvCodeSignIn) stores its OAuth access token here.
+  "HQ_OAUTH",
 ];
 // Kept on logout — the anonymous identity YouTube needs for a normal logged-out feed.
 const KEEP_ON_LOGOUT: Record<string, true> = {

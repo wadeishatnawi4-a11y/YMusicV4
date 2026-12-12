@@ -1,7 +1,9 @@
 package io.ymusic.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -114,6 +116,9 @@ class LoginWebViewState {
     /** Set by shells that can open a DevTools window; null hides the chrome button.
      *  Snapshot state so the chrome shows the button once the shell wires it. */
     var openDevTools: (() -> Unit)? by mutableStateOf(null)
+
+    /** Hongqi car login helper: triggers Google's "Next" button inside the WebView even if keyboard covers it. */
+    var submitNext: (() -> Unit)? by mutableStateOf(null)
 
     fun goBack() {
         back?.invoke()
@@ -287,14 +292,13 @@ internal fun YtLoginScreen(
 
     val browser = graph.loginBrowser
     val cookieSignIn = graph.cookieSignIn
-    if (!switchAccount && cookieSignIn != null) {
+    // Hongqi car head unit: offer BOTH the fixed direct Google WebView (with native "التالي" helper)
+    // AND a scannable QR code sign-in tab so the driver can pick whichever is easier in the car.
+    var useQrMode by remember { mutableStateOf(false) }
+    if (!switchAccount && browser == null && cookieSignIn != null) {
         cookieSignIn(onComplete, onBack)
         return
     }
-    // Poll the cookie gate while the user signs in. Cookie-only, so polling costs nothing and never
-    // disturbs the half-set jar. Stops itself the instant it flips (onComplete pops this screen).
-    // The account switcher doesn't poll — the jar is signed in throughout; closing IS completion.
-    // A navigation also wakes it: the hop onto youtube.com is where the auth cookies land.
     val pageChanged = remember { Channel<Unit>(Channel.CONFLATED) }
     LaunchedEffect(browser, switchAccount) {
         if (browser == null || switchAccount) return@LaunchedEffect
@@ -312,7 +316,42 @@ internal fun YtLoginScreen(
     }
 
     Column(Modifier.fillMaxSize().background(DesignColors.Surface).padding(bottom = LocalMiniPlayerInset.current)) {
-        LoginChrome(state, onBack = onBack)
+        LoginChrome(
+            state = state,
+            onBack = onBack,
+            showQrToggle = !switchAccount,
+            qrMode = useQrMode,
+            onToggleQr = { useQrMode = !useQrMode },
+        )
+        if (!switchAccount && useQrMode) {
+            if (cookieSignIn != null) {
+                Box(Modifier.fillMaxWidth().weight(1f)) {
+                    cookieSignIn(onComplete, { useQrMode = false })
+                }
+            } else {
+                val qrTarget = entryUrl ?: "https://accounts.google.com/ServiceLogin?service=youtube"
+                Column(
+                    Modifier.fillMaxWidth().weight(1f).padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(Color.White)
+                            .padding(14.dp),
+                    ) {
+                        DeviceLinkQrCode(qrTarget, Modifier.size(210.dp))
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        "امسح رمز QR من هاتفك أو استخدم التسجيل المباشر",
+                        style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong),
+                    )
+                }
+            }
+            return@Column
+        }
         var hintDismissed by remember { mutableStateOf(false) }
         if (switchAccount && !hintDismissed) {
             BrowserHint(stringResource(Res.string.switch_account_hint), onDismiss = { hintDismissed = true })
@@ -408,6 +447,9 @@ private fun LoginChrome(
     onBack: () -> Unit,
     fallbackTitle: String = stringResource(Res.string.signin_screen_title),
     onDone: (() -> Unit)? = null,
+    showQrToggle: Boolean = false,
+    qrMode: Boolean = false,
+    onToggleQr: (() -> Unit)? = null,
 ) = ElevatedBarColumn {
     AppBarRow {
         ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), onClick = onBack)
@@ -424,6 +466,35 @@ private fun LoginChrome(
                     style = TextStyle(fontSize = 11.5.sp, color = DesignColors.InkFaint),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (showQrToggle && onToggleQr != null) {
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(if (qrMode) DesignColors.Accent.copy(alpha = 0.2f) else DesignColors.FieldPill)
+                    .border(1.dp, if (qrMode) DesignColors.Accent else DesignColors.Outline, RoundedCornerShape(999.dp))
+                    .clickable(onClick = onToggleQr)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    if (qrMode) "تسجيل مباشر" else "تسجيل بالكود",
+                    style = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = if (qrMode) DesignColors.Accent else DesignColors.InkStrong),
+                )
+            }
+        }
+        if (!qrMode && state.submitNext != null) {
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(DesignColors.Accent)
+                    .clickable { state.submitNext?.invoke() }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    "التالي ↵",
+                    style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White),
                 )
             }
         }

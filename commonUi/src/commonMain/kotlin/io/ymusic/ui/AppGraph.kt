@@ -378,9 +378,12 @@ class AppGraph(
                 }
                 settings.putString("hongqi.q480", "1")
             }
-            val quality = settings.string(PlaybackQualitySettingKey, "large").value
-            if (quality != VideoQualityState.AUDIO_ONLY) player.selectVideoQuality(quality)
-            player.setAudioOnly(settings.string(PlaybackAudioOnlyKey, "1").value != "0")
+            // Hongqi 6: quality is automatic (starts at 480p), and there is no audio-only mode
+            var quality = settings.string(PlaybackQualitySettingKey, "large").value
+            if (quality == VideoQualityState.AUDIO_ONLY || quality == VideoQualityState.AUTO) quality = "large"
+            player.selectVideoQuality(quality)
+            player.setAudioOnly(false)
+            settings.putString(PlaybackAudioOnlyKey, "0")
             player.volume = settings.string(PlaybackVolumeKey, "1").value.toFloatOrNull()?.coerceIn(0f, 1f) ?: 1f
             player.speed = settings.string(PlaybackSpeedKey, "1").value.toFloatOrNull()?.coerceIn(0.25f, 4f) ?: 1f
             player.setPitch(settings.string(PlaybackPitchKey, "1").value.toFloatOrNull()?.coerceIn(0.5f, 2f) ?: 1f)
@@ -400,7 +403,7 @@ class AppGraph(
                 combine(player.config.map { it.audioOnly }, pip.demotedToAudioOnly) { audioOnly, demoted ->
                     audioOnly.takeUnless { demoted }
                 }.filterNotNull().distinctUntilChanged()
-                    .collect { settings.putString(PlaybackAudioOnlyKey, if (it) "1" else "0") }
+                    .collect { if (it) player.setAudioOnly(false) }
             }
             launch {
                 player.config.map { listOf(it.volume, it.speed, it.pitchFactor) to Triple(it.bassBoostDb, it.virtualizer, it.eqBands to it.preampDb) }

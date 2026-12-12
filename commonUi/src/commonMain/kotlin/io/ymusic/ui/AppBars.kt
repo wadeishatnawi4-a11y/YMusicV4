@@ -13,6 +13,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -41,6 +42,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -98,6 +100,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -353,13 +356,23 @@ private fun <T : Any> UnderlineTabIndicator(selected: T?, entries: List<T>, boun
     )
 }
 
-/** A text tab label for [UnderlineTabRow] — accent + semibold when active, faint otherwise. */
+/** A text tab label for [UnderlineTabRow] — sleek car-cockpit pill when active, clean muted label otherwise. */
 @Composable
 internal fun TabLabel(text: String, active: Boolean) {
+    val pillBg = if (active) DesignColors.Accent.copy(alpha = 0.16f) else Color.Transparent
+    val pillBorder = if (active) DesignColors.Accent.copy(alpha = 0.36f) else Color.Transparent
     // Both weights are always laid out, one hidden, so selecting a tab never changes its width.
-    Box(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
-        TabLabelText(text, FontWeight.Medium, DesignColors.InkFaint, shown = !active)
-        TabLabelText(text, FontWeight.SemiBold, DesignColors.Accent, shown = active)
+    Box(
+        Modifier
+            .padding(horizontal = 3.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(pillBg)
+            .border(1.dp, pillBorder, RoundedCornerShape(999.dp))
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        TabLabelText(text, FontWeight.Medium, DesignColors.InkSecondary, shown = !active)
+        TabLabelText(text, FontWeight.Bold, DesignColors.Accent, shown = active)
     }
 }
 
@@ -367,7 +380,7 @@ internal fun TabLabel(text: String, active: Boolean) {
 private fun TabLabelText(text: String, weight: FontWeight, color: Color, shown: Boolean) {
     Text(
         text,
-        style = TextStyle(fontSize = 13.sp, fontWeight = weight, color = color),
+        style = TextStyle(fontSize = 13.5.sp, fontWeight = weight, color = color),
         maxLines = 1,
         modifier = if (shown) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
     )
@@ -411,8 +424,46 @@ internal fun RowScope.AppBarTitle(text: String, fill: Boolean = true, reserveWid
     }
 }
 
-/** The home shell's app bar (design/final/home.html): menu · title · [inline tabs on landscape] ·
- *  search. Bare (no elevation wrap) — the shell's ElevatedBarColumn carries it plus the tab row. */
+/** Sleek full-bar clickable search pill so tapping ANYWHERE on the bar opens search immediately. */
+@Composable
+internal fun FullSearchBarPill(
+    text: String,
+    placeholder: Boolean = true,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier
+            .height(44.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(DesignColors.FieldPill)
+            .border(1.dp, DesignColors.Outline.copy(alpha = 0.65f), RoundedCornerShape(999.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(
+            Icons.Default.Search,
+            contentDescription = stringResource(Res.string.cd_search),
+            tint = if (placeholder) DesignColors.InkSecondary else DesignColors.Accent,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(
+            text = text,
+            style = TextStyle(
+                fontSize = 14.5.sp,
+                fontWeight = if (placeholder) FontWeight.Medium else FontWeight.SemiBold,
+                color = if (placeholder) DesignColors.InkFaint else DesignColors.InkStrong,
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/** The home shell's app bar: menu · title · [inline tabs on landscape] · full clickable search pill. */
 @Composable
 internal fun DesignAppBar(
     title: String,
@@ -429,20 +480,30 @@ internal fun DesignAppBar(
         }
         AppBarTitle(title, fill = false, reserveWidthOf = titleReserveWidthOf)
         if (inlineContent != null) {
-            Box(Modifier.weight(1f).padding(start = 16.dp)) { inlineContent() }
+            Box(Modifier.weight(1f).padding(start = 12.dp)) { inlineContent() }
+            if (onSearch != null) {
+                FullSearchBarPill(
+                    text = stringResource(Res.string.search_youtube),
+                    placeholder = true,
+                    onClick = onSearch,
+                    modifier = Modifier.widthIn(min = 180.dp, max = 300.dp).padding(end = 4.dp),
+                )
+            }
+        } else if (onSearch != null) {
+            Spacer(Modifier.width(8.dp))
+            FullSearchBarPill(
+                text = stringResource(Res.string.search_youtube),
+                placeholder = true,
+                onClick = onSearch,
+                modifier = Modifier.weight(1f).widthIn(max = 460.dp).padding(end = 4.dp),
+            )
         } else {
             Box(Modifier.weight(1f))
-        }
-        if (onSearch != null) {
-            ActionIcon(Icons.Default.Search, stringResource(Res.string.cd_search), onClick = onSearch)
         }
     }
 }
 
-/** The search input bar: back · pill field (`.sfield`: 40dp gray pill, 15sp text, clear ✕ while
- *  non-empty, else the [onVoice] mic). [voiceFirst] (TV) moves the mic before the pill, focuses it
- *  instead of the field, and shows [voiceHint] under the row. [autoFocus] off for showcase hosting
- *  (the catalogue). */
+/** The search input bar: back · full clickable 44dp pill field with leading search icon · clear/mic. */
 @Composable
 internal fun SearchInputBar(
     value: TextFieldValue,
@@ -458,6 +519,7 @@ internal fun SearchInputBar(
     voiceHint: String? = null,
 ) = ElevatedBarColumn {
     val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
     val leadingMic = voiceFirst && onVoice != null
     val inlineMic = onVoice.takeUnless { leadingMic }
     AppBarRow {
@@ -473,18 +535,29 @@ internal fun SearchInputBar(
         Row(
             Modifier
                 .weight(1f)
-                .height(40.dp)
+                .height(44.dp)
                 .clip(RoundedCornerShape(999.dp))
                 .background(DesignColors.FieldPill)
-                // The trailing icon's own 8dp inset is the trailing padding while it shows.
-                .padding(start = 16.dp, end = if (value.text.isEmpty() && inlineMic == null) 16.dp else 0.dp),
+                .border(1.2.dp, DesignColors.Accent.copy(alpha = 0.55f), RoundedCornerShape(999.dp))
+                .clickable {
+                    runCatching { focusRequester.requestFocus() }
+                    keyboard?.show()
+                }
+                .padding(start = 14.dp, end = if (value.text.isEmpty() && inlineMic == null) 16.dp else 2.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            Icon(
+                Icons.Default.Search,
+                contentDescription = null,
+                tint = DesignColors.Accent,
+                modifier = Modifier.size(20.dp),
+            )
             BasicTextField(
                 value = value,
                 onValueChange = onValue,
                 singleLine = true,
-                textStyle = TextStyle(fontSize = 15.sp, color = DesignColors.Ink),
+                textStyle = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.Medium, color = DesignColors.InkStrong),
                 cursorBrush = SolidColor(DesignColors.Accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { onSubmit(value.text) }),
@@ -533,7 +606,7 @@ internal fun SearchInputBar(
     }
 }
 
-/** The search results bar: back · submitted query · [filter] · search. */
+/** The search results bar: back · full clickable query search pill · [filter]. */
 @Composable
 internal fun SearchResultsBar(
     title: String,
@@ -544,16 +617,19 @@ internal fun SearchResultsBar(
 ) = ElevatedBarColumn {
     AppBarRow {
         ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), onClick = onBack)
-        AppBarTitle(title)
+        FullSearchBarPill(
+            text = title,
+            placeholder = false,
+            onClick = onSearch,
+            modifier = Modifier.weight(1f),
+        )
         if (showFilter) {
             ActionIcon(Icons.Outlined.FilterAlt, stringResource(Res.string.cd_filter), onClick = onFilter)
         }
-        ActionIcon(Icons.Default.Search, stringResource(Res.string.cd_search), onClick = onSearch)
     }
 }
 
-/** The detail pages' bar: back · title · search; [bottomContent] (the channel tab row) rides
- *  inside the same lifted surface so the scroll shadow falls below it. */
+/** The detail pages' bar: back · title · clickable search pill. */
 @Composable
 internal fun DetailAppBar(
     title: String,
@@ -564,7 +640,12 @@ internal fun DetailAppBar(
     AppBarRow {
         ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), onClick = onBack)
         AppBarTitle(title)
-        ActionIcon(Icons.Default.Search, stringResource(Res.string.cd_search), onClick = onSearch)
+        FullSearchBarPill(
+            text = stringResource(Res.string.search_youtube),
+            placeholder = true,
+            onClick = onSearch,
+            modifier = Modifier.widthIn(min = 150.dp, max = 260.dp).padding(end = 4.dp),
+        )
     }
     bottomContent?.invoke()
 }
