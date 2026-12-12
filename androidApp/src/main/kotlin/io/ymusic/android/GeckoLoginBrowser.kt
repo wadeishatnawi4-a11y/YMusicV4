@@ -1,7 +1,14 @@
 package io.ymusic.android
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.Process
+import android.os.SystemClock
 import android.util.Log
 import android.webkit.CookieManager
 import android.webkit.WebView
@@ -42,6 +49,10 @@ object HqGecko {
     @Volatile private var onCookies: (() -> Unit)? = null
     private var extReady = false
 
+    /** Set once real sign-in cookies were copied over in this process. */
+    @Volatile var signedIn = false
+        private set
+
     /** Gecko for the sign-in: an arm64 device whose WebView is too old for Google's sign-in page. */
     fun wanted(): Boolean {
         if (Build.SUPPORTED_ABIS.none { it == "arm64-v8a" }) return false
@@ -78,6 +89,25 @@ object HqGecko {
         return rt
     }
 
+    /**
+     * Gecko holds 100-200 MB for the rest of the process and cannot be started a second time in it once
+     * shut down, so after a sign-in the app starts again in a fresh process: the account is already in
+     * the cookie store, and Gecko stays unloaded until the next sign-in.
+     */
+    fun restartApp(context: Context) {
+        val app = context.applicationContext
+        val launch = app.packageManager.getLaunchIntentForPackage(app.packageName) ?: return
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        val pi = PendingIntent.getActivity(app, 7, launch, PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        Log.i(TAG, "signed in: restarting without Gecko")
+        CookieManager.getInstance().flush()
+        Handler(Looper.getMainLooper()).postDelayed({
+            (app.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
+                .set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 400, pi)
+            Process.killProcess(Process.myPid())
+        }, 900)
+    }
+
     /** [listener] runs (on the main thread) each time new sign-in cookies were copied over. */
     fun listen(listener: (() -> Unit)?) {
         onCookies = listener
@@ -90,6 +120,7 @@ object HqGecko {
                 if (m.optString("type") != "cookies") return@runCatching
                 val n = import(m.optJSONArray("cookies") ?: JSONArray())
                 if (n > 0) {
+                    signedIn = true
                     // the code sign-in's token must not ride along once real cookies are there
                     runCatching { TvCodeSignIn.signOut(app) }
                     onCookies?.invoke()
@@ -104,7 +135,7 @@ object HqGecko {
         val cm = CookieManager.getInstance()
         val httpDate = SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'", Locale.US).apply { timeZone = TimeZone.getTimeZone("GMT") }
         var n = 0
-        var signedIn = false
+        var hasSid = false
         for (i in 0 until list.length()) {
             val c = list.optJSONObject(i) ?: continue
             val name = c.optString("name")
@@ -122,11 +153,11 @@ object HqGecko {
             if (exp > 0) sb.append("; Expires=").append(httpDate.format(Date((exp * 1000).toLong())))
             cm.setCookie("https://$host$path", sb.toString())
             n++
-            if (host.endsWith("youtube.com") && (name == "SAPISID" || name == "__Secure-3PAPISID")) signedIn = true
+            if (host.endsWith("youtube.com") && (name == "SAPISID" || name == "__Secure-3PAPISID")) hasSid = true
         }
         cm.flush()
-        Log.i(TAG, "copied $n cookies (signed in: $signedIn)")
-        return if (signedIn) n else 0
+        Log.i(TAG, "copied $n cookies (signed in: $hasSid)")
+        return if (hasSid) n else 0
     }
 }
 
@@ -147,11 +178,13 @@ fun GeckoLoginBrowser(
                 .build(),
         )
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
     DisposableEffect(session) {
         HqGecko.listen { onPageChanged() }
         onDispose {
             HqGecko.listen(null)
             runCatching { session.close() }
+            if (HqGecko.signedIn) HqGecko.restartApp(context)
         }
     }
     AndroidView(
