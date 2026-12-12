@@ -1,0 +1,78 @@
+== geckoview-arm64-v8a
+97.0.20220131171509
+97.0.20220202182137
+97.0.20220216172458
+97.0.20220304162637
+98.0.20220228162945
+98.0.20220302164716
+98.0.20220304153049
+98.0.20220313140707
+98.0.20220322144853
+99.0.20220328190900
+99.0.20220330194208
+99.0.20220411174855
+== geckoview
+97.0.20220131171509
+97.0.20220202182137
+97.0.20220216172458
+97.0.20220304162637
+98.0.20220228162945
+98.0.20220302164716
+98.0.20220304153049
+98.0.20220313140707
+98.0.20220322144853
+99.0.20220328190900
+99.0.20220330194208
+99.0.20220411174855
+98.0.20220322144853 minSdkVersion="16"
+98.0.20220322144853 aar bytes 57564916
+  460656 jni/arm64-v8a/libfreebl3.so
+  293416 jni/arm64-v8a/libipcclientcerts.so
+  30152 jni/arm64-v8a/liblgpllibs.so
+  215656 jni/arm64-v8a/libmozavcodec.so
+  178064 jni/arm64-v8a/libmozavutil.so
+  1231048 jni/arm64-v8a/libmozglue.so
+  1943640 jni/arm64-v8a/libnss3.so
+  404112 jni/arm64-v8a/libnssckbi.so
+  170112 jni/arm64-v8a/libplugin-container.so
+  250872 jni/arm64-v8a/libsoftokn3.so
+  119445624 jni/arm64-v8a/libxul.so
+99.0.20220328190900 minSdkVersion="16"
+99.0.20220328190900 aar bytes 57439649
+  460656 jni/arm64-v8a/libfreebl3.so
+  293416 jni/arm64-v8a/libipcclientcerts.so
+  30152 jni/arm64-v8a/liblgpllibs.so
+  215656 jni/arm64-v8a/libmozavcodec.so
+  178064 jni/arm64-v8a/libmozavutil.so
+  1235144 jni/arm64-v8a/libmozglue.so
+  1943640 jni/arm64-v8a/libnss3.so
+  404112 jni/arm64-v8a/libnssckbi.so
+  174208 jni/arm64-v8a/libplugin-container.so
+  250872 jni/arm64-v8a/libsoftokn3.so
+  119152184 jni/arm64-v8a/libxul.so
+99.0.20220330194208 minSdkVersion="16"
+99.0.20220330194208 aar bytes 57453457
+  460656 jni/arm64-v8a/libfreebl3.so
+  293416 jni/arm64-v8a/libipcclientcerts.so
+  30152 jni/arm64-v8a/liblgpllibs.so
+  215656 jni/arm64-v8a/libmozavcodec.so
+  178064 jni/arm64-v8a/libmozavutil.so
+  1235144 jni/arm64-v8a/libmozglue.so
+  1943640 jni/arm64-v8a/libnss3.so
+  404112 jni/arm64-v8a/libnssckbi.so
+  174208 jni/arm64-v8a/libplugin-container.so
+  250872 jni/arm64-v8a/libsoftokn3.so
+  119217720 jni/arm64-v8a/libxul.so
+99.0.20220411174855 minSdkVersion="16"
+99.0.20220411174855 aar bytes 57415056
+  460656 jni/arm64-v8a/libfreebl3.so
+  293416 jni/arm64-v8a/libipcclientcerts.so
+  30152 jni/arm64-v8a/liblgpllibs.so
+  215656 jni/arm64-v8a/libmozavcodec.so
+  178064 jni/arm64-v8a/libmozavutil.so
+  1235144 jni/arm64-v8a/libmozglue.so
+  1943640 jni/arm64-v8a/libnss3.so
+  404112 jni/arm64-v8a/libnssckbi.so
+  174208 jni/arm64-v8a/libplugin-container.so
+  250872 jni/arm64-v8a/libsoftokn3.so
+  119143928 jni/arm64-v8a/libxul.so
